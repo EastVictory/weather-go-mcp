@@ -23,7 +23,11 @@ func makeNWSRequest[T any](ctx context.Context, url string) (*T, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to make request to %s: %w", url, err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			err = fmt.Errorf("failed to close response body: %w", err)
+		}
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		body, _ := io.ReadAll(resp.Body)
